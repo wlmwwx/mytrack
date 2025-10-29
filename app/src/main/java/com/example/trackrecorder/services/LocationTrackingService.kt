@@ -113,6 +113,7 @@ class LocationTrackingService : LifecycleService() {
     @SuppressLint("MissingPermission")
     private suspend fun startTracking() {
         isTracking.postValue(true)
+        trackDao.insertTrack(Track())
         val interval = settingsManager.locationUpdateIntervalFlow.first()
         val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, interval).build()
         fusedLocationProviderClient.requestLocationUpdates(
@@ -153,7 +154,6 @@ class LocationTrackingService : LifecycleService() {
     private fun startForegroundService() {
         serviceScope.launch {
             startTracking()
-            trackDao.insertTrack(Track())
         }
 
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
